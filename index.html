@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>EcoWheels — Rafar Industries (Ikoyi demo)</title>
+  <meta name="description" content="EcoWheels demo site - rentals, shop, charging stations (Ikoyi).">
+  <style>
+    /* ---------- Basic theme & layout ---------- */
+    :root{
+      --bg:#ffffff; --card:#ffffff; --text:#0f1720; --muted:#6b7280;
+      --primary:#27ae60; --accent:#3498db; --glass: rgba(15, 23, 32, 0.04);
+    }
+    .dark {
+      --bg:#0b1220; --card:#07111a; --text:#e6eef6; --muted:#9aa6b2;
+      --primary:#27ae60; --accent:#3498db; --glass: rgba(255,255,255,0.03);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; background:var(--bg); color:var(--text); -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;}
+    a{color:var(--accent); text-decoration:none}
+    img{max-width:100%;height:auto;display:block;border-radius:8px}
+
+    header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--glass);backdrop-filter:blur(4px)}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:46px;height:46px;border-radius:10px;background:var(--primary);display:grid;place-items:center;color:white;font-weight:700;font-size:18px}
+    .title{font-size:1rem;font-weight:700}
+    .subtitle{font-size:0.82rem;color:var(--muted);margin-top:2px}
+
+    /* theme toggle button (icon-only) */
+    .controls{display:flex;gap:8px;align-items:center}
+    .icon-btn{background:transparent;border:1px solid var(--glass);padding:8px;border-radius:10px;cursor:pointer;display:inline-grid;place-items:center;color:var(--text)}
+    .icon-btn:active{transform:scale(.98)}
+
+    /* page grid */
+    main{max-width:1200px;margin:20px auto;padding:0 16px}
+    .hero{display:grid;grid-template-columns:1fr 540px;gap:20px;align-items:center}
+    .hero-card{background:var(--card);padding:20px;border-radius:14px;box-shadow:0 6px 24px rgba(2,6,23,0.06);border:1px solid var(--glass)}
+    .hero h1{margin:0;font-size:28px}
+    .hero p{color:var(--muted);margin-top:8px}
+
+    /* map area */
+    .map-wrap{border-radius:12px;overflow:hidden;border:1px solid var(--glass);height:100%;background:#fff}
+    .map-iframe{width:100%;height:100%;border:0;min-height:360px}
+
+    /* sections */
+    .section{margin-top:22px}
+    .section .heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .section h2{margin:0;font-size:18px}
+    .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:12px}
+    .grid-2{display:grid;grid-template-columns:1fr 360px;gap:14px}
+
+    /* product card */
+    .product{background:var(--card);padding:12px;border-radius:12px;border:1px solid var(--glass)}
+    .product-title{font-weight:700;margin:10px 0 6px}
+    .product-sub{font-size:13px;color:var(--muted);margin-bottom:8px}
+    .price{font-weight:800;color:var(--text);font-size:18px}
+    .buy-btn{display:inline-block;padding:8px 12px;border-radius:10px;background:var(--accent);color:white;margin-top:8px}
+
+    /* rentals card */
+    .rent-card{background:var(--card);padding:14px;border-radius:12px;border:1px solid var(--glass)}
+    label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+    input[type="datetime-local"], input[type="number"], select{width:100%;padding:8px;border-radius:8px;border:1px solid var(--glass);background:transparent;color:var(--text)}
+    .calc-row{display:flex;gap:8px;align-items:center;margin-top:10px}
+    .calc-row > *{flex:1}
+    .total{font-weight:800;font-size:18px;margin-top:10px}
+    .book-btn{padding:10px 14px;border-radius:10px;background:var(--primary);color:white;border:none;cursor:pointer;margin-top:10px}
+
+    /* small helpers */
+    .muted{color:var(--muted);font-size:13px}
+    .legend{font-size:13px;color:var(--muted);background:var(--glass);padding:8px;border-radius:10px}
+
+    footer{padding:26px 16px;text-align:center;color:var(--muted);margin-top:28px;font-size:14px}
+
+    /* responsiveness */
+    @media (max-width: 980px){
+      .hero{grid-template-columns:1fr; margin-bottom:8px}
+      .grid-2{grid-template-columns:1fr}
+      .grid-3{grid-template-columns:1fr}
+      .map-iframe{min-height:300px}
+    }
+  </style>
+</head>
+<body>
+  <!--
+    IMPORTANT:
+      - Save this file as index.html
+      - Place the three scooter images in the same folder as index.html with the exact filenames:
+          1) 797604aa-82f4-4cc8-bafc-8f726394f668.jpg
+          2) 982208fb-55f8-4ad2-a2fc-6f698749d5bf.jpg
+          3) 153218ba-e489-4fa5-a2ab-8fba22338470.jpg
+      - The Shopify 'Buy' button for product cards points to the product link you provided.
+      - uMap maps are embedded below (rentals/charging map and shopping centre map).
+  -->
+
+  <header>
+    <div class="brand">
+      <div class="logo">EW</div>
+      <div>
+        <div class="title">EcoWheels — Rafar Industries</div>
+        <div class="subtitle">Ikoyi launch • Rentals • Charging • Showrooms</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button id="themeBtn" class="icon-btn" title="Toggle theme (icon-only)">🌙</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <div class="hero">
+      <div class="hero-card">
+        <h1>Clean, connected, convenient mobility for Ikoyi</h1>
+        <p>OpenStreetMap-powered live maps, rental calculator (₦2,500/hr), shopping links to our Shopify store, and professional charging network display.</p>
+
+        <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">
+          <a class="icon-btn" style="padding:10px 12px; background:var(--glass)" href="#maps">📍 View Maps</a>
+          <a class="icon-btn" style="padding:10px 12px; background:var(--glass)" href="#shop">🛍 View Shop</a>
+          <a class="icon-btn" style="padding:10px 12px; background:var(--glass)" href="#rentals">🛴 Rentals</a>
+        </div>
+
+        <div style="margin-top:12px" class="legend">
+          <strong>Quick facts:</strong> Ikoyi Mobility: 7 hubs • Avg swap: 3 min • Uptime target: 99.5%
+        </div>
+      </div>
+
+      <div class="map-wrap">
+        <!-- default preview map (rentals + charging) -->
+        <iframe class="map-iframe"
+          src="https://umap.openstreetmap.fr/en/map/rafar-scooter-rental_1267246?scaleControl=false&miniMap=false&scrollWheelZoom=true&zoomControl=true&allowEdit=false&moreControl=false&searchControl=true&tilelayersControl=true&embedControl=false&datalayersControl=true&captionBar=false"
+          loading="lazy" referrerpolicy="no-referrer"></iframe>
+      </div>
+    </div>
+
+    <!-- MAPS & TABS -->
+    <section id="maps" class="section">
+      <div class="section-inner hero-card">
+        <div class="heading">
+          <h2>Interactive Maps</h2>
+          <div class="muted">Toggle between Rentals/Charging and Showrooms</div>
+        </div>
+
+        <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">
+          <button class="icon-btn" data-map="rental">🛴 Rentals & Charging</button>
+          <button class="icon-btn" data-map="shop">🏬 Shop / Showrooms</button>
+          <button class="icon-btn" data-map="both">🗺️ Combined (side-by-side)</button>
+        </div>
+
+        <div id="mapHolder" style="margin-top:12px">
+          <!-- default: rental -->
+          <iframe id="mapFrame" class="map-iframe"
+            src="https://umap.openstreetmap.fr/en/map/rafar-scooter-rental_1267246?scaleControl=false&miniMap=false&scrollWheelZoom=true&zoomControl=true&allowEdit=false&moreControl=false&searchControl=true&tilelayersControl=true&embedControl=false&datalayersControl=true&captionBar=false"
+            loading="lazy" referrerpolicy="no-referrer"></iframe>
+        </div>
+      </div>
+    </section>
+
+    <!-- SHOP -->
+    <section id="shop" class="section">
+      <div class="section-inner">
+        <div class="heading">
+          <h2>Scooters for Sale</h2>
+          <div class="muted">Models, specs, and Buy links (Shopify)</div>
+        </div>
+
+        <div class="grid-3" style="margin-top:12px">
+          <!-- Product 1 -->
+          <div class="product">
+            <img src="797604aa-82f4-4cc8-bafc-8f726394f668.jpg" alt="RYW-01">
+            <div class="product-title">EcoWheels RYW-01</div>
+            <div class="product-sub">Urban commuter • 40 km range • 350W</div>
+            <div class="price">₦1,300,000</div>
+            <a class="buy-btn" target="_blank" rel="noopener"
+               href="https://rafarstore.myshopify.com/products/ryw-01-model?pr_prod_strat=collection_fallback&pr_rec_id=36d562477&pr_rec_pid=8240387752144&pr_ref_pid=8240390013136&pr_seq=uniform">
+               Buy on Shopify
+            </a>
+          </div>
+
+          <!-- Product 2 -->
+          <div class="product">
+            <img src="982208fb-55f8-4ad2-a2fc-6f698749d5bf.jpg" alt="RYW-02">
+            <div class="product-title">EcoWheels RYW-02</div>
+            <div class="product-sub">Extended range • 55 km • 500W motor</div>
+            <div class="price">₦1,750,000</div>
+            <a class="buy-btn" target="_blank" rel="noopener"
+               href="https://rafarstore.myshopify.com/products/ryw-01-model?pr_prod_strat=collection_fallback&pr_rec_id=36d562477&pr_rec_pid=8240387752144&pr_ref_pid=8240390013136&pr_seq=uniform">
+               Buy on Shopify
+            </a>
+          </div>
+
+          <!-- Product 3 -->
+          <div class="product">
+            <img src="153218ba-e489-4fa5-a2ab-8fba22338470.jpg" alt="RYW-03">
+            <div class="product-title">EcoWheels RYW-03</div>
+            <div class="product-sub">Long range • 70 km • 750W</div>
+            <div class="price">₦2,100,000</div>
+            <a class="buy-btn" target="_blank" rel="noopener"
+               href="https://rafarstore.myshopify.com/products/ryw-01-model?pr_prod_strat=collection_fallback&pr_rec_id=36d562477&pr_rec_pid=8240387752144&pr_ref_pid=8240390013136&pr_seq=uniform">
+               Buy on Shopify
+            </a>
+          </div>
+        </div>
+
+        <div style="margin-top:14px" class="muted">Tip: Click the showroom pins on the <strong>Shop Map</strong> to see which models are available at each location.</div>
+      </div>
+    </section>
+
+    <!-- RENTALS (with calculator) -->
+    <section id="rentals" class="section">
+      <div class="section-inner grid-2">
+        <div>
+          <div class="heading">
+            <h2>Rent a Scooter</h2>
+            <div class="muted">Base rate: <strong>₦2,500 / hour</strong> (billed per minute)</div>
+          </div>
+
+          <div class="rent-card" style="margin-top:10px">
+            <label for="start">Start (local)</label>
+            <input id="start" type="datetime-local" />
+
+            <label for="end" style="margin-top:10px">End (local)</label>
+            <input id="end" type="datetime-local" />
+
+            <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+              <div style="flex:1">
+                <label>OR — estimated hours</label>
+                <input id="hours" type="number" min="0" step="0.25" placeholder="e.g. 1.5 for 1h30m" />
+              </div>
+              <div style="width:170px">
+                <label>Choose plan</label>
+                <select id="plan">
+                  <option value="permin">Pay-as-you-ride</option>
+                  <option value="day">Day Pass (180 mins included)</option>
+                  <option value="week">Weekly Pass</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="total muted" id="calcResult">Total: ₦0 • Duration: 0 min</div>
+
+            <button class="book-btn" id="bookNow">Book Now</button>
+            <div class="muted" style="margin-top:8px;font-size:13px">Kidly note that our scooters are tracked and once your booked time is up, it gets locked instantly. if so you can rebook or contact us.</div>
+          </div>
+        </div>
+
+        <!-- Right column: map + legend -->
+        <aside style="align-self:start">
+          <div class="map-wrap" style="height:320px">
+            <iframe class="map-iframe"
+              src="https://umap.openstreetmap.fr/en/map/rafar-scooter-rental_1267246?scaleControl=false&miniMap=false&scrollWheelZoom=true&zoomControl=true&allowEdit=false&moreControl=false&searchControl=true&tilelayersControl=true&embedControl=false&datalayersControl=true&captionBar=false"
+              loading="lazy" referrerpolicy="no-referrer"></iframe>
+          </div>
+
+          <div style="margin-top:10px" class="legend">
+            <div style="font-weight:700">Charging Network</div>
+            <div style="margin-top:6px">Phase-1 hubs located within 500–700m of demand corridors. Uptime target: <strong>99.5%</strong>.</div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- SHOP MAP (embedded full width) -->
+    <section class="section">
+      <div class="hero-card">
+        <div class="heading">
+          <h2>Shop Map — Showrooms & Retailers</h2>
+          <div class="muted">Click pins to view showroom inventory & location</div>
+        </div>
+
+        <div style="margin-top:12px;border-radius:12px;overflow:hidden;border:1px solid var(--glass)">
+          <iframe class="map-iframe"
+            src="https://umap.openstreetmap.fr/en/map/rafar-industries-shopping-centre_1267257?scaleControl=false&miniMap=false&scrollWheelZoom=true&zoomControl=true&allowEdit=false&moreControl=false&searchControl=true&tilelayersControl=true&embedControl=false&datalayersControl=true&captionBar=false"
+            loading="lazy" referrerpolicy="no-referrer"></iframe>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>© <span id="year"></span> Rafar Industries — EcoWheels</footer>
+
+  <script>
+    // Set year
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // Theme toggle (icon-only)
+    const themeBtn = document.getElementById('themeBtn');
+    const root = document.documentElement;
+    // init from storage
+    const saved = localStorage.getItem('ew_theme');
+    if (saved === 'dark') { document.body.classList.add('dark'); themeBtn.textContent = '☀️'; }
+    else { themeBtn.textContent = '🌙'; }
+    themeBtn.addEventListener('click', () => {
+      const isDark = document.body.classList.toggle('dark');
+      localStorage.setItem('ew_theme', isDark ? 'dark' : 'light');
+      themeBtn.textContent = isDark ? '☀️' : '🌙';
+    });
+
+    // Map buttons
+    const mapFrame = document.getElementById('mapFrame');
+    document.querySelectorAll('[data-map]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const mode = btn.getAttribute('data-map');
+        if (mode === 'rental') {
+          mapFrame.src = 'https://umap.openstreetmap.fr/en/map/rafar-scooter-rental_1267246?scaleControl=false&miniMap=false&scrollWheelZoom=true&zoomControl=true&allowEdit=false&moreControl=false&searchControl=true&tilelayersControl=true&embedControl=false&datalayersControl=true&captionBar=false';
+        } else if (mode === 'shop') {
+          mapFrame.src = 'https://umap.openstreetmap.fr/en/map/rafar-industries-shopping-centre_1267257?scaleControl=false&miniMap=false&scrollWheelZoom=true&zoomControl=true&allowEdit=false&moreControl=false&searchControl=true&tilelayersControl=true&embedControl=false&datalayersControl=true&captionBar=false';
+        } else {
+          // Combined: switch to rentals by default (iframe can't show two maps in one frame)
+          // For combined you can either open two frames side-by-side (not supported in this single frame).
+          // We'll open the rentals map to be consistent.
+          mapFrame.src = 'https://umap.openstreetmap.fr/en/map/rafar-scooter-rental_1267246?scaleControl=false&miniMap=false&scrollWheelZoom=true&zoomControl=true&allowEdit=false&moreControl=false&searchControl=true&tilelayersControl=true&embedControl=false&datalayersControl=true&captionBar=false';
+        }
+        // scroll to map for mobile UX
+        mapFrame.scrollIntoView({behavior:'smooth', block:'center'});
+      });
+    });
+
+    // Rental calculator
+    const RATE_PER_HOUR = 2500; // ₦2,500 / hour
+    const startInput = document.getElementById('start');
+    const endInput = document.getElementById('end');
+    const hoursInput = document.getElementById('hours');
+    const planSelect = document.getElementById('plan');
+    const calcResult = document.getElementById('calcResult');
+    const bookBtn = document.getElementById('bookNow');
+
+    function formatNaira(n){
+      const s = Math.round(n).toString();
+      return '₦' + s.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    }
+
+    function computePrice(){
+      // If hours provided, use that
+      let minutes = 0;
+      const hoursVal = parseFloat(hoursInput.value || 0);
+      if (hoursVal > 0){
+        minutes = Math.round(hoursVal * 60);
+      } else {
+        const start = startInput.value ? new Date(startInput.value) : null;
+        const end = endInput.value ? new Date(endInput.value) : null;
+        if (start && end && end > start){
+          minutes = Math.round((end - start) / 60000); // minutes
+        }
+      }
+
+      // Plan adjustments
+      let total = 0;
+      let durationDesc = `${minutes} min`;
+      if (planSelect.value === 'permin' || planSelect.value === 'permin'){
+        total = (RATE_PER_HOUR / 60) * minutes;
+      } else if (planSelect.value === 'day') {
+        // Day pass: fixed price for up to 180 minutes; additional minutes billed at per-minute rate
+        const dayPrice = 20000; // as earlier suggestion (you can change)
+        if (minutes <= 180) { total = dayPrice; durationDesc = `${minutes} min (Day pass applied)`; }
+        else { total = dayPrice + (RATE_PER_HOUR/60) * (minutes - 180); durationDesc = `${minutes} min (Day pass + overage)`; }
+      } else if (planSelect.value === 'week') {
+        const weekPrice = 100000;
+        total = weekPrice; durationDesc = `Weekly pass`;
+      } else {
+        total = (RATE_PER_HOUR / 60) * minutes;
+      }
+
+      if (!minutes || minutes <= 0) {
+        calcResult.textContent = `Total: ${formatNaira(0)} • Duration: 0 min`;
+        return {minutes:0, total:0};
+      }
+
+      calcResult.textContent = `Total: ${formatNaira(total)} • Duration: ${durationDesc}`;
+      return {minutes, total};
+    }
+
+    // re-calc on inputs
+    [startInput, endInput, hoursInput, planSelect].forEach(el => {
+      el.addEventListener('input', computePrice);
+    });
+
+    bookBtn.addEventListener('click', () => {
+      const {minutes,total} = computePrice();
+      if (!minutes || minutes <= 0){
+        alert('Please enter a valid start & end time, or estimated hours > 0.');
+        return;
+      }
+      // Demo flow
+      alert(`DEMO: Booking simulated.\nDuration: ${minutes} min\nTotal: ${formatNaira(total)}\n\nIn production this would reserve a scooter, start billing, and send a confirmation.`);
+    });
+
+    // compute on load
+    computePrice();
+  </script>
+</body>
+</html>
